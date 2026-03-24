@@ -2,8 +2,9 @@
 
 > Rewrite emotionally charged co-parenting messages into calm, constructive communication.
 
-## 🔗 Demo
-[Live Demo](https://reply-right-olive.vercel.app/)
+**🔗 Live Demo: [https://reply-right-olive.vercel.app](https://reply-right-olive.vercel.app)**
+
+---
 
 ## Tech Stack
 
@@ -13,6 +14,7 @@
 | Backend | FastAPI (Python) |
 | AI | Cohere `command-r-08-2024` |
 | Auth | Firebase (Google Sign-in) |
+| Database | PostgreSQL (Supabase) |
 | Deploy Frontend | Vercel |
 | Deploy Backend | Render |
 
@@ -24,14 +26,19 @@
 reply-right/
 ├── frontend/
 │   ├── CalmBridge.jsx        # Main app component
+│   ├── LoginScreen.jsx       # Google sign-in screen
 │   ├── MessageSelector.jsx   # ToneSelector + TopicSelector components
+│   ├── HistoryPanel.jsx      # Rewrite history sidebar
 │   ├── constants.js          # TONES, TOPICS, color map
 │   ├── useAuth.js            # Firebase Google login hook
+│   ├── useHistory.js         # History CRUD hook
 │   └── .env.example
 │
 └── backend/
     ├── main.py               # FastAPI endpoints
     ├── firebase_auth.py      # Firebase init + auth dependency
+    ├── database.py           # PostgreSQL connection pool
+    ├── migration.sql         # DB schema
     ├── requirements.txt
     └── .env.example
 ```
@@ -43,9 +50,10 @@ reply-right/
 ### Prerequisites
 
 - Node.js 18+
-- Python 3.10+
+- Python 3.12
 - [Cohere API key](https://dashboard.cohere.com)
 - [Firebase project](https://console.firebase.google.com) with Google Sign-in enabled
+- [Supabase project](https://supabase.com) for PostgreSQL
 
 ---
 
@@ -64,10 +72,9 @@ cp .env.example .env
 `.env` file:
 ```
 COHERE_API_KEY=...
-FIREBASE_SERVICE_ACCOUNT_PATH=./serviceAccountKey.json
+FIREBASE_SERVICE_ACCOUNT_JSON={"type":"service_account",...}
+DATABASE_URL=postgresql://postgres:[password]@db.[ref].supabase.co:5432/postgres
 ```
-
-> Download `serviceAccountKey.json` from Firebase Console → Project Settings → Service Accounts → Generate new private key
 
 ```bash
 # Run the server
@@ -102,8 +109,6 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=...
 VITE_FIREBASE_APP_ID=...
 ```
 
-> Get Firebase config from Firebase Console → Project Settings → Your apps → Web app
-
 ```bash
 # Run the dev server
 npm run dev
@@ -118,7 +123,15 @@ Frontend runs at `http://localhost:5173`
 1. Go to [console.firebase.google.com](https://console.firebase.google.com) → create a project
 2. **Authentication** → **Get started** → **Sign-in method** → enable **Google**
 3. **Project Settings** → **Your apps** → click **</>** → register a Web app → copy config to frontend `.env`
-4. **Project Settings** → **Service Accounts** → **Generate new private key** → save as `serviceAccountKey.json` in `backend/`
+4. **Project Settings** → **Service Accounts** → **Generate new private key** → paste JSON content into `FIREBASE_SERVICE_ACCOUNT_JSON` env var
+
+---
+
+## Database Setup
+
+1. Go to [supabase.com](https://supabase.com) → create a project
+2. **SQL Editor** → paste contents of `migration.sql` → Run
+3. **Connect** (top right) → **Session pooler** → copy connection string → paste into `DATABASE_URL`
 
 ---
 
@@ -150,6 +163,15 @@ Content-Type: application/json
 
 ---
 
+### `POST /history` 🔒
+Save a rewrite to PostgreSQL.
+
+### `GET /history` 🔒
+Get last 50 rewrites for the current user.
+
+### `DELETE /history/{id}` 🔒
+Delete a history entry (ownership verified).
+
 ### `GET /health`
 Health check — no auth required.
 
@@ -175,8 +197,9 @@ Health check — no auth required.
    ```
    COHERE_API_KEY                = ...
    FIREBASE_SERVICE_ACCOUNT_JSON = <paste entire serviceAccountKey.json content>
+   DATABASE_URL                  = <Supabase connection string>
    ```
-4. Deploy → copy the service URL (e.g. `https://calmbridge-api.onrender.com`)
+4. Deploy → copy the service URL
 
 ---
 
@@ -188,24 +211,26 @@ Health check — no auth required.
    Root Directory:   frontend
    Framework Preset: Vite
    ```
-3. Add environment variables (same as `.env` but with production values):
+3. Add environment variables:
    ```
-   VITE_API_URL = https://calmbridge-api.onrender.com
+   VITE_API_URL = https://your-app.onrender.com
    VITE_FIREBASE_API_KEY = ...
    (and the rest of the Firebase config)
    ```
-4. Deploy → copy the Vercel URL (e.g. `https://calmbridge.vercel.app`)
+4. Deploy
 
 ---
 
-### Post-deploy: Add Vercel domain to Firebase
+### Post-deploy checklist
 
-Firebase Console → **Authentication** → **Settings** → **Authorized domains** → **Add domain** → paste your Vercel URL
+- [ ] Add Vercel domain to Firebase → **Authentication** → **Settings** → **Authorized domains**
+- [ ] Set up [cron-job.org](https://cron-job.org) to ping `/health` every 5 minutes (prevents Render cold start)
 
 ---
 
 ## Security Notes
 
-- `serviceAccountKey.json` is in `.gitignore` — never commit it to GitHub
+- Never commit `serviceAccountKey.json` to GitHub — add it to `.gitignore`
 - On Render, use `FIREBASE_SERVICE_ACCOUNT_JSON` env var instead of the file
 - `allow_origins=["*"]` is fine for development — restrict to your Vercel domain in production
+- Firebase token clock skew tolerance is set to 10 seconds to handle minor server time differences
