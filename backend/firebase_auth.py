@@ -1,16 +1,18 @@
 import os
+import json
 import firebase_admin
 from firebase_admin import auth, credentials
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 
-# ── firebase init ─────────────────────────────────────────────────────────────
-# Download service account JSON from Firebase Console → Project Settings → Service Accounts
-# then set FIREBASE_SERVICE_ACCOUNT_PATH to its path in .env
-
 load_dotenv()
-cred = credentials.Certificate(os.getenv("FIREBASE_SERVICE_ACCOUNT_PATH"))
+
+# ── firebase init ─────────────────────────────────────────────────────────────
+# Set FIREBASE_SERVICE_ACCOUNT_JSON in .env by pasting the entire serviceAccountKey.json content
+
+service_account_info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT_JSON"])
+cred = credentials.Certificate(service_account_info)
 firebase_admin.initialize_app(cred)
 
 # ── auth dependency ───────────────────────────────────────────────────────────
@@ -22,7 +24,8 @@ async def get_current_user(
 ) -> dict:
     """Verify Firebase ID token sent as Bearer token from the frontend."""
     try:
-        decoded = auth.verify_id_token(credentials.credentials)
+        decoded = auth.verify_id_token(credentials.credentials, clock_skew_seconds=10)
         return decoded
-    except Exception:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    except Exception as e:
+        print(f"[AUTH ERROR] {type(e).__name__}: {e}")
+        raise HTTPException(status_code=401, detail=f"Invalid or expired token: {str(e)}")

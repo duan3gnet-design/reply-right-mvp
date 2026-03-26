@@ -1,8 +1,12 @@
 backend/.env
 backend/serviceAccountKey.json
 __pycache__/
+.pytest_cache/
 frontend/.env
 node_modules/
+test-results/
+htmlcov/
+.coverage
 
 # Logs
 logs
