@@ -5,7 +5,6 @@ __pycache__/
 frontend/.env
 node_modules/
 test-results/
-htmlcov/
 .coverage
 
 # Logs

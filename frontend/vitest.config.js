@@ -20,6 +20,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
+      reportsDirectory: "./test-results/htmlcov",
       include: ["src/**/*.{js,jsx}"],
       exclude: ["src/test/**", "src/main.jsx"],
     },

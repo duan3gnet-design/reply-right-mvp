@@ -37,12 +37,12 @@ Thêm vào `package.json`:
 
 ```
 src/
-├── components/         ← source files
+├── components/              ← source files
 └── test/
-    ├── setup.js            ← global mocks (Firebase, clipboard, env)
-    ├── useRewrite.test.js  ← unit: hook logic + detectEmotions
-    ├── components.test.jsx ← unit: UsageBar, TipsSection, AppHeader, RewritePanel
-    └── integration.test.jsx← integration: full user flows qua CalmBridge
+    ├── setup.js             ← global mocks (Firebase, clipboard, env)
+    ├── useRewrite.test.js   ← unit: hook logic + detectEmotions
+    ├── components.test.jsx  ← unit: UsageBar, TipsSection, AppHeader, RewritePanel
+    └── integration.test.jsx ← integration: full user flows qua CalmBridge
 ```
 
 ### Chạy test
@@ -50,7 +50,7 @@ src/
 ```bash
 npm test                  # watch mode — tự reload khi code thay đổi
 npm run test:run          # chạy 1 lần, dùng cho CI
-npm run test:coverage     # coverage report → htmlcov/index.html
+npm run test:coverage     # coverage report → test-results/htmlcov/index.html
 npm run test:log          # chạy + ghi log ra test-results/test.log
 ```
 
@@ -78,6 +78,8 @@ npm run test:log          # chạy + ghi log ra test-results/test.log
 
 Fetch được mock per-test bằng `vi.stubGlobal("fetch", vi.fn(...))`.
 
+Auth được override per-test bằng `app.dependency_overrides` — đảm bảo user dict thật được inject vào route thay vì `MagicMock`.
+
 ---
 
 ## Backend
@@ -85,7 +87,8 @@ Fetch được mock per-test bằng `vi.stubGlobal("fetch", vi.fn(...))`.
 ### Setup
 
 ```bash
-pip install pytest pytest-asyncio httpx pytest-mock
+pip install pytest pytest-asyncio httpx pytest-mock pytest-cov
+pip install --upgrade python-multipart  # tránh PendingDeprecationWarning
 ```
 
 ### Cấu trúc file
@@ -101,14 +104,15 @@ tests/
 ### Chạy test
 
 ```bash
-pytest                        # chạy tất cả
+pytest                        # chạy tất cả + coverage
 pytest -v                     # verbose — hiện tên từng test
 pytest tests/test_rewrite.py  # chạy 1 file
 pytest -k "test_streams"      # chạy test theo tên
 pytest --tb=short             # traceback ngắn gọn hơn
+pytest --no-cov               # bỏ qua coverage cho nhanh
 ```
 
-Log tự động ghi ra `test-results/pytest.log` sau mỗi lần chạy (cấu hình trong `pytest.ini`).
+Log chi tiết (PASSED/FAILED/traceback) tự động ghi ra `test-results/pytest.log` sau mỗi lần chạy.
 
 ### Test coverage
 
@@ -131,8 +135,10 @@ Toàn bộ external dependency được mock vào `sys.modules` **trước khi**
 
 Hai fixture `autouse=True` chạy tự động cho mọi test:
 
-- `patch_auth` — mock `get_current_user` trả về `{"uid": "user-123", ...}`
-- `patch_db` — mock `get_db` trả về db mock với `fetch/fetchrow/execute`
+- `patch_auth` — dùng `app.dependency_overrides` inject `{"uid": "user-123", ...}` vào mọi route
+- `patch_db` — patch `main.get_db`, `database.get_db`, và `database._db` để tránh NoneType cursor error
+
+Test có mark `@pytest.mark.noautopatch` (như `TestAuth`) sẽ bỏ qua `patch_auth` để tự control auth behavior.
 
 ---
 
@@ -154,6 +160,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm ci
       - run: npm run test:run
+      - run: npm run test:coverage
 
   backend:
     runs-on: ubuntu-latest
@@ -161,8 +168,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install -r requirements.txt pytest pytest-asyncio httpx pytest-mock
-      - run: pytest -v
+      - run: pip install -r requirements.txt pytest pytest-asyncio httpx pytest-mock pytest-cov
+      - run: pytest
 ```
 
 ---
@@ -171,16 +178,18 @@ jobs:
 
 ```
 test-results/
-├── test.log          ← frontend plain text log
-├── results.json      ← frontend JSON (dùng cho CI dashboard)
-├── results.xml       ← frontend JUnit XML
-└── pytest.log        ← backend log
+├── test.log              ← frontend plain text log
+├── results.json          ← frontend JUnit JSON (CI dashboard)
+├── results.xml           ← frontend JUnit XML
+├── pytest.log            ← backend log (PASSED/FAILED + traceback)
+├── coverage.xml          ← backend coverage XML (SonarQube / CI)
+└── htmlcov/
+    └── index.html        ← HTML coverage report (frontend + backend)
 ```
 
 Thêm vào `.gitignore`:
 
 ```
 test-results/
-htmlcov/
 .coverage
 ```
