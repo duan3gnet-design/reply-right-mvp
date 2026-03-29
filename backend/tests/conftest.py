@@ -1,9 +1,10 @@
-import pytest
 import os
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-from httpx import AsyncClient, ASGITransport
+
+import pytest
+from httpx import ASGITransport, AsyncClient
 
 # ── thêm backend root vào sys.path ────────────────────────────────────────────
 # tests/ nằm trong backend/, cần đi lên 1 cấp để import main, database, firebase_auth
@@ -34,7 +35,6 @@ sys.modules["cohere"] = cohere_mock
 
 # ── now safe to import app ────────────────────────────────────────────────────
 from main import app
-from database import _db
 
 # ── fixtures ──────────────────────────────────────────────────────────────────
 
@@ -94,6 +94,7 @@ async def client():
 
 import logging
 from pathlib import Path
+
 
 class DetailedLogPlugin:
     """Ghi kết quả từng test (PASSED / FAILED / ERROR + traceback) vào file."""

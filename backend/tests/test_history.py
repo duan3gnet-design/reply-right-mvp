@@ -1,8 +1,9 @@
-import pytest
-from datetime import datetime, timezone
-from fastapi import HTTPException
-from main import app
+from datetime import UTC, datetime
 
+import pytest
+from fastapi import HTTPException
+
+from main import app
 
 SAMPLE_ROW = {
     "id":         1,
@@ -10,7 +11,7 @@ SAMPLE_ROW = {
     "rewritten":  "I would appreciate more notice.",
     "tone":       "calm",
     "topic":      "schedule",
-    "created_at": datetime(2025, 3, 1, 10, 0, 0, tzinfo=timezone.utc),
+    "created_at": datetime(2025, 3, 1, 10, 0, 0, tzinfo=UTC),
 }
 
 
@@ -81,7 +82,7 @@ class TestSaveHistory:
     def setup_fetchrow(self, mock_db):
         mock_db.fetchrow.return_value = {
             "id":         42,
-            "created_at": datetime(2025, 3, 1, 10, 0, 0, tzinfo=timezone.utc),
+            "created_at": datetime(2025, 3, 1, 10, 0, 0, tzinfo=UTC),
         }
 
     async def test_saves_and_returns_id(self, client, auth_headers):

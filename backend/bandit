@@ -1,0 +1,20 @@
+[bandit]
+# Các file cần scan
+targets = main.py,database.py,firebase_auth.py
+
+# Bỏ qua test files
+exclude_dirs = tests,.venv
+
+# Severity level: LOW, MEDIUM, HIGH
+# Chỉ report MEDIUM trở lên
+level = MEDIUM
+
+# Confidence level: LOW, MEDIUM, HIGH
+confidence = MEDIUM
+
+# Các rule cần bỏ qua
+skips =
+    # B104: hardcoded bind all interfaces — OK cho dev
+    B104,
+    # B603: subprocess without shell — không dùng trong project này
+    B603

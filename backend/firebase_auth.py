@@ -1,10 +1,11 @@
-import os
 import json
+import os
+
 import firebase_admin
-from firebase_admin import auth, credentials
-from fastapi import Depends, HTTPException
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from firebase_admin import auth, credentials
 
 load_dotenv()
 

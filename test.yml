@@ -4,6 +4,23 @@ on: [push, pull_request]
 
 jobs:
   # ── Frontend ────────────────────────────────────────────────────────────────
+  frontend-lint:
+    name: Frontend — Lint & Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm install --save-dev eslint @eslint/js eslint-plugin-react-hooks eslint-plugin-react-refresh eslint-plugin-security eslint-plugin-no-secrets
+      - run: mkdir -p test-results
+      - run: npm run lint:report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-lint-report
+          path: test-results/eslint-report.json
+
   frontend-unit:
     name: Frontend — Unit & Integration
     runs-on: ubuntu-latest
@@ -33,9 +50,30 @@ jobs:
         if: always()
         with:
           name: frontend-perf-results
-          path: test-results/
+          path: test-results/frontend-benchmark.json
 
   # ── Backend ─────────────────────────────────────────────────────────────────
+  backend-lint:
+    name: Backend — Lint & Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install ruff bandit
+      - run: mkdir -p test-results
+      - run: ruff check . --output-format json > test-results/ruff-report.json || true
+      - run: ruff check . --output-format concise
+      - run: bandit -r main.py database.py firebase_auth.py -f json -o test-results/bandit-report.json || true
+      - run: bandit -r main.py database.py firebase_auth.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-lint-report
+          path: |
+            test-results/ruff-report.json
+            test-results/bandit-report.json
+
   backend-unit:
     name: Backend — Unit & Integration
     runs-on: ubuntu-latest

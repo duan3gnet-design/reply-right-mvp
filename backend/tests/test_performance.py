@@ -1,9 +1,10 @@
-import pytest
 import asyncio
 from unittest.mock import MagicMock, patch
-from httpx import AsyncClient, ASGITransport
-from main import app
 
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from main import app
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 

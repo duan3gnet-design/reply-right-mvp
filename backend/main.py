@@ -1,14 +1,15 @@
+import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Depends
+
+import cohere
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from dotenv import load_dotenv
-import cohere
-import os
 
+from database import Database, get_db
 from firebase_auth import get_current_user
-from database import get_db, Database
 
 load_dotenv()
 

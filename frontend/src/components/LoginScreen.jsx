@@ -38,30 +38,39 @@ const s = {
  */
 export default function LoginScreen({ onLogin }) {
   return (
-    <div style={s.page}>
-      <div style={s.wrap}>
-        <header style={s.header}>
-          <div style={s.logo}><div style={s.logoDot} /> Reply Right</div>
-          <h1 style={s.h1}>Turn tension into <span style={s.h1em}>clarity.</span></h1>
-          <p style={s.sub}>
-            Rewrite emotionally charged co-parenting messages — keeping the focus where it matters most: your children.
-          </p>
-        </header>
+    <>
+      <title>Login</title>
+      <div style={s.page}>
+        <div style={s.wrap}>
+          <header style={s.header}>
+            <div style={s.logo}>
+              <div style={s.logoDot} /> Reply Right
+            </div>
+            <h1 style={s.h1}>
+              Turn tension into <span style={s.h1em}>clarity.</span>
+            </h1>
+            <p style={s.sub}>
+              Rewrite emotionally charged co-parenting messages — keeping the
+              focus where it matters most: your children.
+            </p>
+          </header>
 
-        <div style={s.box}>
-          <div style={{ fontSize: 36 }}>🌿</div>
-          <div style={s.title}>Sign in to continue</div>
-          <div style={s.desc}>
-            Your messages are private and never stored.<br />
-            Sign in to access Reply Right.
+          <div style={s.box}>
+            <div style={{ fontSize: 36 }}>🌿</div>
+            <div style={s.title}>Sign in to continue</div>
+            <div style={s.desc}>
+              Your messages are private and never stored.
+              <br />
+              Sign in to access Reply Right.
+            </div>
+            <button style={s.btn} onClick={onLogin}>
+              <GoogleIcon />
+              Continue with Google
+            </button>
           </div>
-          <button style={s.btn} onClick={onLogin}>
-            <GoogleIcon />
-            Continue with Google
-          </button>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

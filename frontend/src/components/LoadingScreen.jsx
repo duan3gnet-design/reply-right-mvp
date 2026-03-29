@@ -8,67 +8,83 @@ import { font } from "./styles";
  */
 export default function LoadingScreen({ msg, ready }) {
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: c.bg,
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
-      alignItems: "center",
-      gap: 20,
-      fontFamily: font.sans,
-      padding: 24,
-    }}>
-      {/* Branded mark */}
-      <div style={{
-        width: 48,
-        height: 48,
-        borderRadius: "50%",
-        background: c.accentLight,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        marginBottom: 4,
-      }}>
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <circle cx="11" cy="11" r="4" fill={c.accent} />
-          <circle cx="11" cy="11" r="9" stroke={c.accent} strokeWidth="1.5" strokeOpacity="0.35" />
-        </svg>
+    <>
+      <title>Loading</title>
+      <div
+        style={{
+          minHeight: "100vh",
+          background: c.bg,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: 20,
+          fontFamily: font.sans,
+          padding: 24,
+        }}
+      >
+        {/* Branded mark */}
+        <div
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: "50%",
+            background: c.accentLight,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 4,
+          }}
+        >
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="11" r="4" fill={c.accent} />
+            <circle
+              cx="11"
+              cy="11"
+              r="9"
+              stroke={c.accent}
+              strokeWidth="1.5"
+              strokeOpacity="0.35"
+            />
+          </svg>
+        </div>
+
+        <Spinner color={c.accent} />
+
+        {!ready && (
+          <>
+            <p
+              style={{
+                fontSize: 13,
+                color: c.muted,
+                textAlign: "center",
+                maxWidth: 260,
+                lineHeight: 1.7,
+                margin: 0,
+              }}
+            >
+              {msg}
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              style={{
+                padding: "8px 20px",
+                borderRadius: 10,
+                border: `1.5px solid ${c.accent}`,
+                background: "transparent",
+                color: c.accent,
+                fontFamily: font.sans,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Refresh
+            </button>
+          </>
+        )}
       </div>
-
-      <Spinner color={c.accent} />
-
-      {!ready && (
-        <>
-          <p style={{
-            fontSize: 13,
-            color: c.muted,
-            textAlign: "center",
-            maxWidth: 260,
-            lineHeight: 1.7,
-            margin: 0,
-          }}>
-            {msg}
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            style={{
-              padding: "8px 20px",
-              borderRadius: 10,
-              border: `1.5px solid ${c.accent}`,
-              background: "transparent",
-              color: c.accent,
-              fontFamily: font.sans,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Refresh
-          </button>
-        </>
-      )}
-    </div>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
 import pytest
 from fastapi import HTTPException
+
 from main import app
 
 

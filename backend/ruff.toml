@@ -1,0 +1,37 @@
+target-version = "py311"
+line-length    = 100
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (unused imports, undefined names)
+    "I",    # isort (import ordering)
+    "N",    # pep8-naming
+    "B",    # flake8-bugbear (common bugs & code smells)
+    "C4",   # flake8-comprehensions (unnecessary comprehensions)
+    "SIM",  # flake8-simplify (simplifiable code)
+    "UP",   # pyupgrade (modern Python syntax)
+    "S",    # flake8-bandit (security — subset)
+    "T20",  # flake8-print (print statements)
+    "RET",  # flake8-return (return statement issues)
+    "ERA",  # eradicate (commented-out code)
+    "PIE",  # flake8-pie (misc improvements)
+]
+
+ignore = [
+    "S101",   # assert statements OK in tests
+    "B008",   # Depends() in function args — FastAPI pattern
+    "T201",   # print() OK for debug logging
+    "ERA001", # commented code — too aggressive
+]
+
+[lint.per-file-ignores]
+"tests/*" = [
+    "S",    # security rules too strict in test files
+    "N",    # naming rules relaxed in tests
+]
+
+[format]
+quote-style  = "double"
+indent-style = "space"
